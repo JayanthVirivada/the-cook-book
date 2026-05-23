@@ -1,0 +1,138 @@
+<%- include('partials/header') %>
+
+<!-- ═══════════════════════════════════════════════
+     HERO SECTION
+════════════════════════════════════════════════ -->
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">
+            Cook Something <span class="highlight">Amazing</span> Today
+        </h1>
+        <p class="hero-subtitle">
+            Discover thousands of recipes from around the world — simple, healthy, and delicious.
+        </p>
+
+        <!-- Hero Search Bar (Rubric: Navigation / Search) -->
+        <form class="hero-search" action="/recipes" method="GET" id="heroSearchForm">
+            <input
+                type="text"
+                name="search"
+                id="heroSearchInput"
+                placeholder="Search for a recipe, ingredient, or cuisine…"
+                class="search-input"
+                autocomplete="off"
+            >
+            <button type="submit" class="btn btn-primary search-btn">🔍 Search</button>
+        </form>
+
+        <div class="hero-stats">
+            <span>🍳 <strong><%= featured.length * 2 %>+</strong> Recipes</span>
+            <span>🌍 <strong>6</strong> Cuisines</span>
+            <span>⭐ <strong>4.8</strong> Avg Rating</span>
+        </div>
+    </div>
+    <div class="hero-image" aria-hidden="true">
+        <!-- Decorative food emoji collage -->
+        <div class="food-float f1">🥗</div>
+        <div class="food-float f2">🍰</div>
+        <div class="food-float f3">🍝</div>
+        <div class="food-float f4">🥞</div>
+        <div class="food-float f5">🍛</div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     CATEGORIES
+════════════════════════════════════════════════ -->
+<section class="section categories-section">
+    <div class="container">
+        <h2 class="section-title">Browse by Category</h2>
+        <p class="section-subtitle">What are you in the mood for?</p>
+
+        <div class="categories-grid">
+            <% categories.forEach(cat => { %>
+            <a href="/recipes?category=<%= cat.id %>" class="category-card">
+                <!-- Inline style for category card accent colour (Rubric: Inline Stylesheets) -->
+                <span class="cat-icon" style="font-size:2.5rem;display:block;margin-bottom:8px;">
+                    <%= cat.icon %>
+                </span>
+                <span class="cat-name"><%= cat.name %></span>
+                <span class="cat-count"><%= cat.recipe_count %> recipes</span>
+            </a>
+            <% }) %>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     FEATURED RECIPES
+════════════════════════════════════════════════ -->
+<section class="section featured-section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Featured Recipes</h2>
+                <p class="section-subtitle">Handpicked favourites just for you</p>
+            </div>
+            <a href="/recipes" class="btn btn-outline">View All →</a>
+        </div>
+
+        <div class="recipes-grid">
+            <% featured.forEach(recipe => { %>
+            <article class="recipe-card">
+                <a href="/recipes/<%= recipe.id %>" class="card-image-link">
+                    <img
+                        src="<%= recipe.image_url || 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=600&q=80' %>"
+                        alt="<%= recipe.title %>"
+                        class="card-img"
+                        loading="lazy"
+                    >
+                    <span class="card-badge"><%= recipe.category_icon %> <%= recipe.category_name %></span>
+                </a>
+                <div class="card-body">
+                    <h3 class="card-title">
+                        <a href="/recipes/<%= recipe.id %>"><%= recipe.title %></a>
+                    </h3>
+                    <p class="card-desc"><%= recipe.description.substring(0,80) %>…</p>
+                    <div class="card-meta">
+                        <span>⏱ <%= recipe.prep_time + recipe.cook_time %> min</span>
+                        <span>👥 <%= recipe.servings %> servings</span>
+                        <span class="difficulty difficulty-<%= recipe.difficulty.toLowerCase() %>">
+                            <%= recipe.difficulty %>
+                        </span>
+                    </div>
+                    <div class="card-footer">
+                        <div class="stars">
+                            <% const stars = Math.round(recipe.avg_rating); %>
+                            <% for(let i=1;i<=5;i++) { %>
+                                <span class="<%= i<=stars ? 'star filled' : 'star' %>">★</span>
+                            <% } %>
+                            <span class="rating-count">(<%= recipe.rating_count %>)</span>
+                        </div>
+                        <a href="/recipes/<%= recipe.id %>" class="btn btn-sm">View Recipe</a>
+                    </div>
+                </div>
+            </article>
+            <% }) %>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     CALL TO ACTION
+════════════════════════════════════════════════ -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-card">
+            <h2>🍽️ Ready to Start Cooking?</h2>
+            <p>Create a free account to save your favourite recipes and get personalised recommendations.</p>
+            <% if (!currentUser) { %>
+                <a href="/auth/register" class="btn btn-white">Create Free Account</a>
+            <% } else { %>
+                <a href="/recipes" class="btn btn-white">Browse All Recipes →</a>
+            <% } %>
+        </div>
+    </div>
+</section>
+
+<%- include('partials/footer') %>

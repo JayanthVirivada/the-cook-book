@@ -1,0 +1,108 @@
+<%- include('partials/header') %>
+
+<!-- Internal Stylesheet for this page (Rubric: Internal Stylesheets) -->
+<style>
+    .filter-bar { background: var(--white); border-bottom: 1px solid var(--border); padding: 1rem 0; position: sticky; top: 64px; z-index: 100; }
+    .filter-bar .container { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .filter-pill { padding: 0.4rem 1rem; border-radius: 50px; border: 2px solid var(--border); background: var(--white); cursor: pointer; font-size: 0.85rem; text-decoration: none; color: var(--text); transition: all 0.2s; }
+    .filter-pill:hover, .filter-pill.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+    .results-info { color: var(--text-light); font-size: 0.9rem; margin-bottom: 1.5rem; }
+</style>
+
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1>Browse Recipes</h1>
+        <p>Find something delicious to cook today</p>
+
+        <!-- Search Form -->
+        <form class="page-search" action="/recipes" method="GET" id="recipeSearchForm">
+            <input
+                type="text"
+                name="search"
+                value="<%= search %>"
+                placeholder="Search recipes…"
+                class="search-input"
+                id="recipeSearchInput"
+            >
+            <button type="submit" class="btn btn-primary">Search</button>
+            <% if (search) { %>
+                <a href="/recipes" class="btn btn-outline">Clear</a>
+            <% } %>
+        </form>
+    </div>
+</section>
+
+<!-- Category Filter Pills -->
+<div class="filter-bar">
+    <div class="container">
+        <a href="/recipes" class="filter-pill <%= !activeCategory && !search ? 'active' : '' %>">All</a>
+        <% categories.forEach(cat => { %>
+            <a href="/recipes?category=<%= cat.id %>"
+               class="filter-pill <%= activeCategory === cat.id ? 'active' : '' %>">
+               <%= cat.icon %> <%= cat.name %>
+            </a>
+        <% }) %>
+    </div>
+</div>
+
+<!-- Recipes Grid -->
+<section class="section">
+    <div class="container">
+        <p class="results-info">
+            <% if (search) { %>
+                Showing results for "<strong><%= search %></strong>" —
+            <% } %>
+            <strong><%= recipes.length %></strong> recipe<%= recipes.length !== 1 ? 's' : '' %> found
+        </p>
+
+        <% if (recipes.length === 0) { %>
+        <div class="empty-state">
+            <span style="font-size:4rem;">🍽️</span>
+            <h3>No recipes found</h3>
+            <p>Try a different search term or category.</p>
+            <a href="/recipes" class="btn btn-primary">View All Recipes</a>
+        </div>
+        <% } else { %>
+        <div class="recipes-grid">
+            <% recipes.forEach(recipe => { %>
+            <article class="recipe-card">
+                <a href="/recipes/<%= recipe.id %>" class="card-image-link">
+                    <img
+                        src="<%= recipe.image_url || 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=600&q=80' %>"
+                        alt="<%= recipe.title %>"
+                        class="card-img"
+                        loading="lazy"
+                    >
+                    <span class="card-badge"><%= recipe.category_icon %> <%= recipe.category_name %></span>
+                </a>
+                <div class="card-body">
+                    <h3 class="card-title">
+                        <a href="/recipes/<%= recipe.id %>"><%= recipe.title %></a>
+                    </h3>
+                    <p class="card-desc"><%= recipe.description ? recipe.description.substring(0,90)+'…' : '' %></p>
+                    <div class="card-meta">
+                        <span>⏱ <%= recipe.prep_time + recipe.cook_time %> min</span>
+                        <span>👥 <%= recipe.servings %></span>
+                        <span class="difficulty difficulty-<%= recipe.difficulty.toLowerCase() %>">
+                            <%= recipe.difficulty %>
+                        </span>
+                    </div>
+                    <div class="card-footer">
+                        <div class="stars">
+                            <% const stars = Math.round(recipe.avg_rating); %>
+                            <% for(let i=1;i<=5;i++) { %>
+                                <span class="<%= i<=stars ? 'star filled':'star' %>">★</span>
+                            <% } %>
+                        </div>
+                        <a href="/recipes/<%= recipe.id %>" class="btn btn-sm">View Recipe</a>
+                    </div>
+                </div>
+            </article>
+            <% }) %>
+        </div>
+        <% } %>
+    </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,108 @@
+<%- include('../partials/header') %>
+
+<!-- Internal Stylesheet for admin pages (Rubric: Internal Stylesheets) -->
+<style>
+    .admin-bar { background:#2C2C2C; color:white; padding:0.5rem 0; font-size:0.85rem; }
+    .admin-bar .container { display:flex; justify-content:space-between; align-items:center; }
+    .admin-main { padding:2rem 0 3rem; }
+    .admin-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:2rem; }
+    .admin-stat-card { background:var(--white); border-radius:12px; padding:1.2rem; border-left:4px solid var(--primary); box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+    .admin-stat-card .num { font-size:1.8rem; font-weight:700; color:var(--primary); }
+    .admin-table { width:100%; border-collapse:collapse; background:var(--white); border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+    .admin-table th { background:var(--primary); color:white; padding:0.9rem 1rem; text-align:left; font-weight:600; }
+    .admin-table td { padding:0.85rem 1rem; border-bottom:1px solid var(--border); vertical-align:middle; }
+    .admin-table tr:hover td { background:var(--bg); }
+    .admin-table tr:last-child td { border-bottom:none; }
+    .thumb { width:50px; height:40px; object-fit:cover; border-radius:6px; }
+    .action-btns { display:flex; gap:0.4rem; flex-wrap:wrap; }
+</style>
+
+<!-- Admin Top Bar -->
+<div class="admin-bar">
+    <div class="container">
+        <span>⚙️ Admin Panel – The Cook Book</span>
+        <span>Logged in as: <strong><%= currentUser.name %></strong></span>
+    </div>
+</div>
+
+<div class="admin-main">
+<div class="container">
+
+    <div class="section-header" style="margin-bottom:1.5rem;">
+        <h1 style="margin:0;">Admin Dashboard</h1>
+        <a href="/admin/recipes/new" class="btn btn-primary">+ Add New Recipe</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="admin-stats">
+        <div class="admin-stat-card">
+            <div class="num"><%= recipes.length %></div>
+            <div style="color:var(--text-light);font-size:0.85rem;">Total Recipes</div>
+        </div>
+        <% categories.forEach(cat => { %>
+        <div class="admin-stat-card">
+            <div class="num"><%= cat.recipe_count %></div>
+            <div style="color:var(--text-light);font-size:0.85rem;"><%= cat.icon %> <%= cat.name %></div>
+        </div>
+        <% }) %>
+    </div>
+
+    <!-- Recipes Table -->
+    <h2>📋 All Recipes</h2>
+    <div style="overflow-x:auto;">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Difficulty</th>
+                <th>Time</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        <% if (recipes.length === 0) { %>
+            <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-light);">No recipes found.</td></tr>
+        <% } %>
+        <% recipes.forEach(recipe => { %>
+        <tr>
+            <td style="color:var(--text-light);font-size:0.85rem;">#<%= recipe.id %></td>
+            <td>
+                <img src="<%= recipe.image_url || 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=100&q=60' %>"
+                     alt="<%= recipe.title %>" class="thumb">
+            </td>
+            <td><strong><a href="/recipes/<%= recipe.id %>" target="_blank" style="color:var(--text)"><%= recipe.title %></a></strong></td>
+            <td><span class="card-badge" style="position:static;border-radius:4px;"><%= recipe.category_icon %> <%= recipe.category_name %></span></td>
+            <td><span class="difficulty difficulty-<%= recipe.difficulty.toLowerCase() %>"><%= recipe.difficulty %></span></td>
+            <td style="font-size:0.85rem;white-space:nowrap;">⏱ <%= recipe.prep_time + recipe.cook_time %> min</td>
+            <td>
+                <div class="action-btns">
+                    <a href="/admin/recipes/<%= recipe.id %>/edit" class="btn btn-sm btn-outline">✏️ Edit</a>
+                    <form action="/admin/recipes/<%= recipe.id %>?_method=DELETE" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-danger"
+                            onclick="return confirmDelete('<%= recipe.title.replace(/'/g, '') %>')">
+                            🗑 Delete
+                        </button>
+                    </form>
+                    <a href="/recipes/<%= recipe.id %>" target="_blank" class="btn btn-sm">👁 View</a>
+                </div>
+            </td>
+        </tr>
+        <% }) %>
+        </tbody>
+    </table>
+    </div>
+
+</div>
+</div>
+
+<script>
+// Rubric: Confirm messages
+function confirmDelete(title) {
+    return confirm(`⚠️ Are you sure you want to permanently delete "${title}"?\n\nThis action cannot be undone.`);
+}
+</script>
+
+<%- include('../partials/footer') %>

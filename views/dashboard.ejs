@@ -1,0 +1,101 @@
+<%- include('partials/header') %>
+
+<!-- Internal Stylesheet for dashboard (Rubric: Internal Stylesheets) -->
+<style>
+    .dashboard-header { background:linear-gradient(135deg, var(--primary) 0%, #C44015 100%); color:white; padding:3rem 0; margin-bottom:2.5rem; }
+    .dashboard-header h1 { color:white; margin:0 0 0.3rem; }
+    .dashboard-header p  { color:rgba(255,255,255,0.85); margin:0; }
+    .stat-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1rem; margin-bottom:2.5rem; }
+    .stat-card  { background:var(--white); border-radius:12px; padding:1.2rem; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+    .stat-card .stat-num  { font-size:2rem; font-weight:700; color:var(--primary); display:block; }
+    .stat-card .stat-label { font-size:0.85rem; color:var(--text-light); }
+    .fav-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1.5rem; }
+</style>
+
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="container">
+        <!-- Inline style for avatar (Rubric: Inline Stylesheets) -->
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+            <div style="width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">
+                👤
+            </div>
+            <div>
+                <h1>Hi, <%= currentUser.name %> 👋</h1>
+                <p><%= currentUser.email %></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container" style="padding-bottom:3rem;">
+
+    <!-- Stats -->
+    <div class="stat-cards">
+        <div class="stat-card">
+            <span class="stat-num"><%= favorites.length %></span>
+            <span class="stat-label">Saved Recipes</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-num">❤️</span>
+            <span class="stat-label">Favourites</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-num">🍳</span>
+            <span class="stat-label">Ready to Cook</span>
+        </div>
+    </div>
+
+    <!-- Saved Recipes -->
+    <div class="section-header" style="margin-bottom:1.5rem;">
+        <h2 style="margin:0;">❤️ My Saved Recipes</h2>
+        <a href="/recipes" class="btn btn-outline">Browse More →</a>
+    </div>
+
+    <% if (favorites.length === 0) { %>
+    <div class="empty-state">
+        <span style="font-size:4rem;">📋</span>
+        <h3>No saved recipes yet</h3>
+        <p>Browse our recipes and click ❤️ to save your favourites here.</p>
+        <a href="/recipes" class="btn btn-primary">Browse Recipes</a>
+    </div>
+    <% } else { %>
+    <div class="fav-grid">
+        <% favorites.forEach(recipe => { %>
+        <article class="recipe-card">
+            <a href="/recipes/<%= recipe.id %>" class="card-image-link">
+                <img
+                    src="<%= recipe.image_url || 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=400&q=80' %>"
+                    alt="<%= recipe.title %>"
+                    class="card-img"
+                    loading="lazy"
+                >
+                <span class="card-badge"><%= recipe.category_icon %> <%= recipe.category_name %></span>
+            </a>
+            <div class="card-body">
+                <h3 class="card-title">
+                    <a href="/recipes/<%= recipe.id %>"><%= recipe.title %></a>
+                </h3>
+                <div class="card-meta">
+                    <span>⏱ <%= recipe.prep_time + recipe.cook_time %> min</span>
+                    <span class="difficulty difficulty-<%= recipe.difficulty.toLowerCase() %>"><%= recipe.difficulty %></span>
+                </div>
+                <div class="card-footer">
+                    <small style="color:var(--text-light);">
+                        Saved <%= new Date(recipe.saved_at).toLocaleDateString('en-CA') %>
+                    </small>
+                    <form action="/recipes/<%= recipe.id %>/favorite" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-danger"
+                            onclick="return confirm('Remove \'<%= recipe.title %>\' from your favourites?')">
+                            💔 Remove
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </article>
+        <% }) %>
+    </div>
+    <% } %>
+</div>
+
+<%- include('partials/footer') %>

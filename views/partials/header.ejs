@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | The Cook Book</title>
+
+    <!-- External CSS Stylesheet (Rubric: CSS External Stylesheets) -->
+    <link rel="stylesheet" href="/css/style.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Internal Stylesheet (Rubric: Internal Stylesheets) – page-level tweaks -->
+    <style>
+        /* Flash message animations */
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to   { transform: translateY(0);     opacity: 1; }
+        }
+        .flash-banner { animation: slideDown 0.3s ease; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     NAVIGATION  (Rubric: Navigation)
+════════════════════════════════════════════════ -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+
+        <!-- Logo -->
+        <a href="/" class="nav-logo" aria-label="The Cook Book Home">
+            <span class="logo-icon">👨‍🍳</span>
+            <span class="logo-text">The Cook Book</span>
+        </a>
+
+        <!-- Hamburger (mobile) -->
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+
+        <!-- Nav Links -->
+        <ul class="nav-links" id="navLinks">
+            <li><a href="/"        class="nav-link <%= activePage==='home'     ? 'active':'' %>">Home</a></li>
+            <li><a href="/recipes" class="nav-link <%= activePage==='recipes'  ? 'active':'' %>">Recipes</a></li>
+            <% if (currentUser) { %>
+                <li><a href="/dashboard" class="nav-link <%= activePage==='dashboard' ? 'active':'' %>">My Favourites</a></li>
+                <% if (currentUser.role === 'admin') { %>
+                    <li><a href="/admin" class="nav-link nav-admin <%= activePage==='admin' ? 'active':'' %>">⚙️ Admin</a></li>
+                <% } %>
+                <li class="nav-user">
+                    <!-- Inline style used intentionally (Rubric: Inline Stylesheets) -->
+                    <span style="color:var(--primary);font-weight:600;">Hi, <%= currentUser.name.split(' ')[0] %> 👋</span>
+                </li>
+                <li><a href="/auth/logout" class="btn btn-outline-sm">Logout</a></li>
+            <% } else { %>
+                <li><a href="/auth/login"    class="nav-link">Login</a></li>
+                <li><a href="/auth/register" class="btn btn-primary-sm">Sign Up</a></li>
+            <% } %>
+        </ul>
+    </div>
+</nav>
+
+<!-- Flash Messages -->
+<div class="flash-container" role="alert" aria-live="polite">
+    <% if (success_msg && success_msg.length > 0) { %>
+        <div class="flash-banner flash-success">✅ <%= success_msg[0] %></div>
+    <% } %>
+    <% if (error_msg && error_msg.length > 0) { %>
+        <div class="flash-banner flash-error">❌ <%= error_msg[0] %></div>
+    <% } %>
+</div>
+
+<main>

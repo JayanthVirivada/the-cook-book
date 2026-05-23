@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<div style="min-height:60vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:3rem 1rem;">
+    <div>
+        <div style="font-size:6rem;margin-bottom:1rem;">⚠️</div>
+        <h1>Something Went Wrong</h1>
+        <p style="color:var(--text-light);max-width:400px;margin:0 auto 2rem;"><%= message || 'An unexpected error occurred.' %></p>
+        <a href="/" class="btn btn-primary">Go Back Home</a>
+    </div>
+</div>
+<%- include('partials/footer') %>

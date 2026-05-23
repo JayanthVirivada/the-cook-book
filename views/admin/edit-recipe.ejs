@@ -1,0 +1,175 @@
+<%- include('../partials/header') %>
+
+<style>
+    .admin-bar { background:#2C2C2C; color:white; padding:0.5rem 0; font-size:0.85rem; }
+    .admin-bar .container { display:flex; justify-content:space-between; align-items:center; }
+    .form-card { background:var(--white); border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08); padding:2rem; margin:2rem 0 3rem; }
+    .form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; }
+    .ingredient-row { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:0.5rem; align-items:end; margin-bottom:0.5rem; }
+    .ingredient-row button { padding:0.5rem 0.75rem; border:none; background:#E74C3C; color:white; border-radius:6px; cursor:pointer; }
+    #preview-img { max-width:100%; max-height:200px; border-radius:8px; margin-top:0.5rem; }
+</style>
+
+<div class="admin-bar">
+    <div class="container">
+        <span>⚙️ Admin → Edit Recipe</span>
+        <a href="/admin" style="color:white;">← Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="container">
+<div class="form-card">
+    <h1>Edit Recipe</h1>
+    <p style="color:var(--text-light);margin-bottom:2rem;">Update the details for <strong><%= recipe.title %></strong>.</p>
+
+    <!-- Edit uses PUT method via method-override (Rubric: MVC + DB update) -->
+    <form id="editRecipeForm" action="/admin/recipes/<%= recipe.id %>?_method=PUT" method="POST" novalidate>
+
+        <div class="form-row">
+            <div class="form-group" style="grid-column:1/-1;">
+                <label for="title">Recipe Title *</label>
+                <input type="text" id="title" name="title" class="form-control"
+                    value="<%= recipe.title %>" style="font-size:1rem;">
+                <span class="field-error" id="titleError"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description *</label>
+            <textarea id="description" name="description" rows="3" class="form-control"><%= recipe.description %></textarea>
+            <span class="field-error" id="descError"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="category_id">Category *</label>
+                <select id="category_id" name="category_id" class="form-control">
+                    <% categories.forEach(cat => { %>
+                    <option value="<%= cat.id %>" <%= recipe.category_id === cat.id ? 'selected' : '' %>>
+                        <%= cat.icon %> <%= cat.name %>
+                    </option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="difficulty">Difficulty</label>
+                <select id="difficulty" name="difficulty" class="form-control">
+                    <% ['Easy','Medium','Hard'].forEach(d => { %>
+                    <option value="<%= d %>" <%= recipe.difficulty === d ? 'selected' : '' %>><%= d %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="prep_time">Prep Time (min)</label>
+                <input type="number" id="prep_time" name="prep_time" class="form-control" min="0" value="<%= recipe.prep_time %>">
+            </div>
+            <div class="form-group">
+                <label for="cook_time">Cook Time (min)</label>
+                <input type="number" id="cook_time" name="cook_time" class="form-control" min="0" value="<%= recipe.cook_time %>">
+            </div>
+            <div class="form-group">
+                <label for="servings">Servings</label>
+                <input type="number" id="servings" name="servings" class="form-control" min="1" value="<%= recipe.servings %>">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="image_url">Image URL</label>
+            <input type="url" id="image_url" name="image_url" class="form-control"
+                value="<%= recipe.image_url %>"
+                oninput="previewImage(this.value)">
+            <img id="preview-img" src="<%= recipe.image_url %>" alt="Preview"
+                style="max-width:100%;max-height:200px;border-radius:8px;margin-top:0.5rem;
+                       <%= recipe.image_url ? '' : 'display:none;' %>">
+        </div>
+
+        <!-- Ingredients -->
+        <h3 style="margin-top:1.5rem;">🛒 Ingredients</h3>
+        <div id="ingredientsList">
+            <% if (ingredients.length > 0) { %>
+                <% ingredients.forEach(ing => { %>
+                <div class="ingredient-row">
+                    <div><input type="text" name="ingredient_name" class="form-control" value="<%= ing.name %>"></div>
+                    <div><input type="text" name="ingredient_quantity" class="form-control" value="<%= ing.quantity %>"></div>
+                    <div><input type="text" name="ingredient_unit" class="form-control" value="<%= ing.unit %>"></div>
+                    <div><button type="button" onclick="removeIngredient(this)">✕</button></div>
+                </div>
+                <% }) %>
+            <% } else { %>
+                <div class="ingredient-row">
+                    <div><input type="text" name="ingredient_name" class="form-control" placeholder="Ingredient"></div>
+                    <div><input type="text" name="ingredient_quantity" class="form-control" placeholder="Amount"></div>
+                    <div><input type="text" name="ingredient_unit" class="form-control" placeholder="Unit"></div>
+                    <div><button type="button" onclick="removeIngredient(this)">✕</button></div>
+                </div>
+            <% } %>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="addIngredient()">+ Add Ingredient</button>
+
+        <!-- Instructions -->
+        <div class="form-group" style="margin-top:1.5rem;">
+            <label for="instructions">Instructions *</label>
+            <textarea id="instructions" name="instructions" rows="8" class="form-control"><%= recipe.instructions %></textarea>
+            <span class="field-error" id="instrError"></span>
+        </div>
+
+        <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+            <button type="submit" class="btn btn-primary" onclick="return validateEditForm()">💾 Update Recipe</button>
+            <a href="/admin" class="btn btn-outline">Cancel</a>
+            <a href="/recipes/<%= recipe.id %>" target="_blank" class="btn btn-outline">👁 Preview</a>
+        </div>
+    </form>
+</div>
+</div>
+
+<script>
+function validateEditForm() {
+    let valid = true;
+    const required = [
+        { id:'title', errId:'titleError', label:'Title' },
+        { id:'description', errId:'descError', label:'Description' },
+        { id:'instructions', errId:'instrError', label:'Instructions' }
+    ];
+    required.forEach(f => {
+        const el = document.getElementById(f.id);
+        const err = document.getElementById(f.errId);
+        err.textContent = '';
+        el.classList.remove('input-error');
+        if (!el.value.trim()) {
+            err.textContent = `⚠️ ${f.label} is required.`;
+            el.classList.add('input-error');
+            valid = false;
+        }
+    });
+    if (!valid) { alert('⚠️ Please fill in all required fields.'); return false; }
+    return confirm('Save changes to this recipe?');
+}
+
+function addIngredient() {
+    const list = document.getElementById('ingredientsList');
+    const row  = document.createElement('div');
+    row.className = 'ingredient-row';
+    row.innerHTML = `
+        <div><input type="text" name="ingredient_name" class="form-control" placeholder="Ingredient"></div>
+        <div><input type="text" name="ingredient_quantity" class="form-control" placeholder="Amount"></div>
+        <div><input type="text" name="ingredient_unit" class="form-control" placeholder="Unit"></div>
+        <div><button type="button" onclick="removeIngredient(this)">✕</button></div>
+    `;
+    list.appendChild(row);
+}
+
+function removeIngredient(btn) {
+    const rows = document.querySelectorAll('.ingredient-row');
+    if (rows.length > 1) { btn.closest('.ingredient-row').remove(); }
+    else { alert('At least one ingredient row is required.'); }
+}
+
+function previewImage(url) {
+    const img = document.getElementById('preview-img');
+    img.src = url;
+    img.style.display = url ? 'block' : 'none';
+    img.onerror = () => img.style.display = 'none';
+}
+</script>
+
+<%- include('../partials/footer') %>

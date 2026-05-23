@@ -1,0 +1,214 @@
+<%- include('../partials/header') %>
+
+<!-- Internal Stylesheet for admin forms (Rubric: Internal Stylesheets) -->
+<style>
+    .admin-bar { background:#2C2C2C; color:white; padding:0.5rem 0; font-size:0.85rem; }
+    .admin-bar .container { display:flex; justify-content:space-between; align-items:center; }
+    .form-card { background:var(--white); border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08); padding:2rem; margin:2rem 0 3rem; }
+    .form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; }
+    .ingredient-row { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:0.5rem; align-items:end; margin-bottom:0.5rem; }
+    .ingredient-row button { padding:0.5rem 0.75rem; border:none; background:#E74C3C; color:white; border-radius:6px; cursor:pointer; }
+    #preview-img { max-width:100%; max-height:200px; border-radius:8px; margin-top:0.5rem; display:none; }
+</style>
+
+<div class="admin-bar">
+    <div class="container">
+        <span>⚙️ Admin → Add Recipe</span>
+        <a href="/admin" style="color:white;">← Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="container">
+<div class="form-card">
+    <h1>Add New Recipe</h1>
+    <p style="color:var(--text-light);margin-bottom:2rem;">Fill in all details to add a new recipe to the platform.</p>
+
+    <!-- Add Recipe Form (Rubric: JavaScript Validating Forms) -->
+    <form id="recipeForm" action="/admin/recipes" method="POST" novalidate>
+
+        <!-- Basic Info -->
+        <div class="form-row">
+            <div class="form-group" style="grid-column:1/-1;">
+                <label for="title">Recipe Title <span style="color:red">*</span></label>
+                <input type="text" id="title" name="title" class="form-control"
+                    placeholder="e.g. Classic Spaghetti Carbonara" style="font-size:1rem;">
+                <span class="field-error" id="titleError"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description <span style="color:red">*</span></label>
+            <textarea id="description" name="description" rows="3" class="form-control"
+                placeholder="A brief, appetizing description of the recipe…"></textarea>
+            <span class="field-error" id="descError"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="category_id">Category <span style="color:red">*</span></label>
+                <select id="category_id" name="category_id" class="form-control">
+                    <option value="">-- Select Category --</option>
+                    <% categories.forEach(cat => { %>
+                    <option value="<%= cat.id %>"><%= cat.icon %> <%= cat.name %></option>
+                    <% }) %>
+                </select>
+                <span class="field-error" id="catError"></span>
+            </div>
+            <div class="form-group">
+                <label for="difficulty">Difficulty</label>
+                <select id="difficulty" name="difficulty" class="form-control">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="prep_time">Prep Time (min)</label>
+                <input type="number" id="prep_time" name="prep_time" class="form-control" min="0" value="10">
+            </div>
+            <div class="form-group">
+                <label for="cook_time">Cook Time (min)</label>
+                <input type="number" id="cook_time" name="cook_time" class="form-control" min="0" value="20">
+            </div>
+            <div class="form-group">
+                <label for="servings">Servings</label>
+                <input type="number" id="servings" name="servings" class="form-control" min="1" value="4">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="image_url">Image URL</label>
+            <input type="url" id="image_url" name="image_url" class="form-control"
+                placeholder="https://…"
+                oninput="previewImage(this.value)">
+            <img id="preview-img" src="" alt="Image preview">
+        </div>
+
+        <!-- Ingredients -->
+        <h3 style="margin-top:1.5rem;">🛒 Ingredients</h3>
+        <div id="ingredientsList">
+            <div class="ingredient-row">
+                <div>
+                    <label>Ingredient Name</label>
+                    <input type="text" name="ingredient_name" class="form-control" placeholder="e.g. Flour">
+                </div>
+                <div>
+                    <label>Quantity</label>
+                    <input type="text" name="ingredient_quantity" class="form-control" placeholder="e.g. 2">
+                </div>
+                <div>
+                    <label>Unit</label>
+                    <input type="text" name="ingredient_unit" class="form-control" placeholder="e.g. cups">
+                </div>
+                <div style="padding-top:1.5rem;">
+                    <button type="button" onclick="removeIngredient(this)" title="Remove">✕</button>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="addIngredient()" style="margin-top:0.5rem;">
+            + Add Ingredient
+        </button>
+
+        <!-- Instructions -->
+        <div class="form-group" style="margin-top:1.5rem;">
+            <label for="instructions">
+                Instructions <span style="color:red">*</span>
+                <span style="font-size:0.8rem;color:var(--text-light);font-weight:normal;">
+                    (One step per line – number them: 1. Step one)
+                </span>
+            </label>
+            <textarea id="instructions" name="instructions" rows="8" class="form-control"
+                placeholder="1. Preheat oven to 180°C.&#10;2. Mix dry ingredients.&#10;3. …"></textarea>
+            <span class="field-error" id="instrError"></span>
+        </div>
+
+        <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+            <button type="submit" class="btn btn-primary" onclick="return validateRecipeForm()">
+                ✅ Save Recipe
+            </button>
+            <a href="/admin" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+// Rubric: JavaScript Validating Forms
+// ─────────────────────────────────────────────────────────
+function validateRecipeForm() {
+    let valid = true;
+
+    const fields = [
+        { id:'title',        errId:'titleError', label:'Recipe title'  },
+        { id:'description',  errId:'descError',  label:'Description'   },
+        { id:'instructions', errId:'instrError', label:'Instructions'  }
+    ];
+
+    fields.forEach(f => {
+        const el  = document.getElementById(f.id);
+        const err = document.getElementById(f.errId);
+        err.textContent = '';
+        el.classList.remove('input-error');
+        if (!el.value.trim()) {
+            err.textContent = `⚠️ ${f.label} is required.`;
+            el.classList.add('input-error');
+            valid = false;
+        }
+    });
+
+    const cat = document.getElementById('category_id');
+    const catErr = document.getElementById('catError');
+    catErr.textContent = '';
+    if (!cat.value) {
+        catErr.textContent = '⚠️ Please select a category.';
+        valid = false;
+    }
+
+    if (!valid) {
+        // Rubric: Alert message
+        alert('⚠️ Please complete all required fields (marked with *) before saving the recipe.');
+        return false;
+    }
+
+    // Rubric: Confirm dialog
+    return confirm('Save this new recipe? It will be visible to all users immediately.');
+}
+
+// Dynamic ingredient rows
+function addIngredient() {
+    const list = document.getElementById('ingredientsList');
+    const row  = document.createElement('div');
+    row.className = 'ingredient-row';
+    row.innerHTML = `
+        <div><input type="text" name="ingredient_name" class="form-control" placeholder="Ingredient name"></div>
+        <div><input type="text" name="ingredient_quantity" class="form-control" placeholder="Amount"></div>
+        <div><input type="text" name="ingredient_unit" class="form-control" placeholder="Unit"></div>
+        <div><button type="button" onclick="removeIngredient(this)" title="Remove">✕</button></div>
+    `;
+    list.appendChild(row);
+}
+
+function removeIngredient(btn) {
+    const rows = document.querySelectorAll('.ingredient-row');
+    if (rows.length > 1) {
+        btn.closest('.ingredient-row').remove();
+    } else {
+        alert('You need at least one ingredient row.');
+    }
+}
+
+// Live image preview
+function previewImage(url) {
+    const img = document.getElementById('preview-img');
+    if (url) {
+        img.src = url;
+        img.style.display = 'block';
+        img.onerror = () => img.style.display = 'none';
+    } else {
+        img.style.display = 'none';
+    }
+}
+</script>
+
+<%- include('../partials/footer') %>

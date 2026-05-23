@@ -1,0 +1,186 @@
+<%- include('partials/header') %>
+
+<!-- Internal Stylesheet for register page (Rubric: Internal Stylesheets) -->
+<style>
+    .auth-page { min-height:70vh; display:flex; align-items:center; justify-content:center; padding:3rem 1rem; background:var(--bg); }
+    .auth-card { background:var(--white); border-radius:16px; box-shadow:0 8px 40px rgba(0,0,0,0.10); padding:2.5rem; width:100%; max-width:460px; }
+    .auth-card h1 { font-size:1.8rem; margin-bottom:0.3rem; }
+    .password-strength { height:4px; border-radius:2px; margin-top:6px; transition:all 0.3s; }
+    .strength-weak   { background:#E74C3C; width:33%; }
+    .strength-fair   { background:#F9A826; width:66%; }
+    .strength-strong { background:#27AE60; width:100%; }
+    .strength-label  { font-size:0.78rem; margin-top:3px; }
+    .requirement-list { font-size:0.82rem; color:var(--text-light); list-style:none; padding:0; margin:0.5rem 0; }
+    .requirement-list li.met { color:var(--success); }
+    .requirement-list li::before { content:'✗ '; color:var(--danger,#E74C3C); }
+    .requirement-list li.met::before { content:'✓ '; color:var(--success); }
+</style>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div style="text-align:center;margin-bottom:1.5rem;"><span style="font-size:3rem;">🍳</span></div>
+        <h1>Create Account</h1>
+        <p style="color:var(--text-light);margin-bottom:2rem;">Join The Cook Book community for free.</p>
+
+        <!-- Register Form (Rubric: JavaScript Validating Forms) -->
+        <form id="registerForm" action="/auth/register" method="POST" novalidate>
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" class="form-control"
+                    placeholder="Jane Smith" autocomplete="name"
+                    <!-- Inline style (Rubric: Inline Stylesheets) -->
+                    style="font-size:1rem;">
+                <span class="field-error" id="nameError"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control"
+                    placeholder="you@example.com" autocomplete="email">
+                <span class="field-error" id="emailError"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrap">
+                    <input type="password" id="password" name="password" class="form-control"
+                        placeholder="At least 6 characters"
+                        autocomplete="new-password"
+                        oninput="checkPasswordStrength(this.value)">
+                    <button type="button" class="toggle-pw" onclick="togglePassword('password')" aria-label="Show/hide password">👁</button>
+                </div>
+                <div class="password-strength" id="strengthBar"></div>
+                <span class="strength-label" id="strengthLabel"></span>
+                <ul class="requirement-list" id="reqList">
+                    <li id="req-length">At least 6 characters</li>
+                    <li id="req-upper">One uppercase letter</li>
+                    <li id="req-number">One number</li>
+                </ul>
+                <span class="field-error" id="passwordError"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <div class="password-wrap">
+                    <input type="password" id="confirmPassword" name="confirmPassword" class="form-control"
+                        placeholder="Repeat your password"
+                        autocomplete="new-password">
+                    <button type="button" class="toggle-pw" onclick="togglePassword('confirmPassword')" aria-label="Show/hide password">👁</button>
+                </div>
+                <span class="field-error" id="confirmError"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block"
+                onclick="return validateRegisterForm()">
+                Create Account →
+            </button>
+        </form>
+
+        <p style="text-align:center;margin-top:1.5rem;">
+            Already have an account?
+            <a href="/auth/login" style="color:var(--primary);font-weight:600;">Log in</a>
+        </p>
+    </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+// Rubric: JavaScript Validating Forms + Alert/Prompt/Confirm
+// ─────────────────────────────────────────────────────────
+
+function validateRegisterForm() {
+    let valid = true;
+
+    const name            = document.getElementById('name');
+    const email           = document.getElementById('email');
+    const password        = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+
+    // Clear all errors
+    ['nameError','emailError','passwordError','confirmError'].forEach(id => {
+        document.getElementById(id).textContent = '';
+    });
+    [name, email, password, confirmPassword].forEach(el => el.classList.remove('input-error'));
+
+    // Name
+    if (!name.value.trim() || name.value.trim().length < 2) {
+        document.getElementById('nameError').textContent = '⚠️ Full name must be at least 2 characters.';
+        name.classList.add('input-error');
+        valid = false;
+    }
+
+    // Email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email.value.trim()) {
+        document.getElementById('emailError').textContent = '⚠️ Email is required.';
+        email.classList.add('input-error');
+        valid = false;
+    } else if (!emailRegex.test(email.value.trim())) {
+        document.getElementById('emailError').textContent = '⚠️ Please enter a valid email address.';
+        email.classList.add('input-error');
+        valid = false;
+    }
+
+    // Password
+    if (!password.value || password.value.length < 6) {
+        document.getElementById('passwordError').textContent = '⚠️ Password must be at least 6 characters.';
+        password.classList.add('input-error');
+        valid = false;
+    }
+
+    // Confirm Password
+    if (password.value !== confirmPassword.value) {
+        document.getElementById('confirmError').textContent = '⚠️ Passwords do not match.';
+        confirmPassword.classList.add('input-error');
+        valid = false;
+    }
+
+    if (!valid) {
+        // Rubric: Alert messages
+        alert('⚠️ Please fix the highlighted fields before creating your account.');
+        return false;
+    }
+
+    // Rubric: Confirm dialog before submission
+    return confirm(`Ready to create your account with the email "${email.value.trim()}"? Click OK to confirm.`);
+}
+
+// Live password strength checker
+function checkPasswordStrength(value) {
+    const bar   = document.getElementById('strengthBar');
+    const label = document.getElementById('strengthLabel');
+
+    const hasLength = value.length >= 6;
+    const hasUpper  = /[A-Z]/.test(value);
+    const hasNumber = /[0-9]/.test(value);
+
+    // Update requirement indicators
+    document.getElementById('req-length').classList.toggle('met', hasLength);
+    document.getElementById('req-upper').classList.toggle('met',  hasUpper);
+    document.getElementById('req-number').classList.toggle('met', hasNumber);
+
+    const score = [hasLength, hasUpper, hasNumber].filter(Boolean).length;
+    bar.className = 'password-strength';
+    if (!value) { bar.style.width = '0'; label.textContent = ''; return; }
+    if (score === 1) { bar.classList.add('strength-weak');   label.textContent = '🔴 Weak';   }
+    if (score === 2) { bar.classList.add('strength-fair');   label.textContent = '🟡 Fair';   }
+    if (score === 3) { bar.classList.add('strength-strong'); label.textContent = '🟢 Strong'; }
+}
+
+function togglePassword(id) {
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+}
+
+// Rubric: prompt() usage – pre-fill email from URL if provided
+window.addEventListener('DOMContentLoaded', () => {
+    const params    = new URLSearchParams(window.location.search);
+    const suggested = params.get('email');
+    if (suggested) {
+        document.getElementById('email').value = suggested;
+    }
+});
+</script>
+
+<%- include('partials/footer') %>

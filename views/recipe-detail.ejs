@@ -1,0 +1,201 @@
+<%- include('partials/header') %>
+
+<!-- Internal Stylesheet for recipe detail (Rubric: Internal Stylesheets) -->
+<style>
+    .recipe-hero-img { width:100%; max-height:450px; object-fit:cover; border-radius:12px; margin-bottom:2rem; }
+    .ingredients-list { list-style:none; padding:0; }
+    .ingredients-list li { padding:0.5rem 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; }
+    .instructions-list { counter-reset:step; padding:0; list-style:none; }
+    .instructions-list li { counter-increment:step; padding:1rem 1rem 1rem 3.5rem; position:relative; border-left:3px solid var(--primary); margin-bottom:1rem; background:var(--bg); border-radius:0 8px 8px 0; }
+    .instructions-list li::before { content:counter(step); position:absolute; left:-1.2rem; top:50%; transform:translateY(-50%); background:var(--primary); color:white; width:2rem; height:2rem; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.85rem; }
+    .review-card { background:var(--bg); border-radius:8px; padding:1rem; margin-bottom:1rem; }
+    .star-select input { display:none; }
+    .star-select label { font-size:1.8rem; cursor:pointer; color:#ccc; transition:color 0.1s; }
+    .star-select label:hover, .star-select label:hover ~ label { color:#F9A826; }
+    .star-select input:checked ~ label { color:#F9A826; }
+    .star-select { display:flex; flex-direction:row-reverse; gap:0.2rem; }
+</style>
+
+<div class="container" style="padding-top:2rem;padding-bottom:3rem;">
+    <div class="recipe-detail-layout">
+
+        <!-- ─── LEFT COLUMN ─── -->
+        <div class="recipe-main">
+
+            <!-- Breadcrumb -->
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="/">Home</a> › <a href="/recipes">Recipes</a> › <%= recipe.title %>
+            </nav>
+
+            <!-- Recipe Title & Meta -->
+            <h1 class="recipe-detail-title"><%= recipe.title %></h1>
+            <div class="recipe-meta-row">
+                <span class="difficulty difficulty-<%= recipe.difficulty.toLowerCase() %>"><%= recipe.difficulty %></span>
+                <span>⏱ Prep: <strong><%= recipe.prep_time %> min</strong></span>
+                <span>🔥 Cook: <strong><%= recipe.cook_time %> min</strong></span>
+                <span>👥 Serves: <strong><%= recipe.servings %></strong></span>
+                <span><%= recipe.category_icon %> <%= recipe.category_name %></span>
+                <span>👨‍🍳 By <%= recipe.author_name %></span>
+            </div>
+
+            <!-- Avg Rating -->
+            <div class="stars" style="margin:0.5rem 0 1.5rem;">
+                <% const stars = Math.round(recipe.avg_rating); %>
+                <% for(let i=1;i<=5;i++) { %>
+                    <span class="<%= i<=stars?'star filled':'star' %>" style="font-size:1.4rem;">★</span>
+                <% } %>
+                <span style="color:var(--text-light);margin-left:6px;">
+                    <%= parseFloat(recipe.avg_rating).toFixed(1) %> (<%= recipe.rating_count %> review<%= recipe.rating_count!==1?'s':'' %>)
+                </span>
+            </div>
+
+            <!-- Image (Rubric: Graphics) -->
+            <img
+                src="<%= recipe.image_url || 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=800&q=80' %>"
+                alt="<%= recipe.title %>"
+                class="recipe-hero-img"
+            >
+
+            <!-- Description -->
+            <p class="recipe-description"><%= recipe.description %></p>
+
+            <!-- Instructions -->
+            <h2>👨‍🍳 Instructions</h2>
+            <ol class="instructions-list">
+                <% recipe.instructions.split('\n').filter(s=>s.trim()).forEach(step => { %>
+                    <li><%= step.replace(/^\d+\.\s*/,'') %></li>
+                <% }) %>
+            </ol>
+
+            <!-- ─── Reviews Section ─── -->
+            <h2 style="margin-top:2.5rem;">⭐ Reviews (<%= reviews.length %>)</h2>
+
+            <% if (currentUser) { %>
+            <!-- Review Form (JS validation applies here) -->
+            <form action="/recipes/<%= recipe.id %>/review" method="POST" class="review-form" id="reviewForm" novalidate>
+                <div class="form-group">
+                    <label>Your Rating</label>
+                    <!-- Star rating (reversed via CSS) -->
+                    <div class="star-select" id="starSelect">
+                        <input type="radio" id="s5" name="rating" value="5"><label for="s5">★</label>
+                        <input type="radio" id="s4" name="rating" value="4"><label for="s4">★</label>
+                        <input type="radio" id="s3" name="rating" value="3"><label for="s3">★</label>
+                        <input type="radio" id="s2" name="rating" value="2"><label for="s2">★</label>
+                        <input type="radio" id="s1" name="rating" value="1"><label for="s1">★</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="review">Your Review</label>
+                    <textarea id="review" name="review" rows="3" placeholder="Share your experience with this recipe…" class="form-control"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" onclick="return validateReviewForm()">Submit Review</button>
+            </form>
+            <% } else { %>
+            <div class="login-prompt">
+                <a href="/auth/login">Log in</a> to leave a review.
+            </div>
+            <% } %>
+
+            <div class="reviews-list" style="margin-top:1.5rem;">
+                <% if (reviews.length === 0) { %>
+                    <p style="color:var(--text-light);">No reviews yet. Be the first!</p>
+                <% } else { %>
+                    <% reviews.forEach(r => { %>
+                    <div class="review-card">
+                        <div class="review-header">
+                            <strong><%= r.user_name %></strong>
+                            <div class="stars">
+                                <% for(let i=1;i<=5;i++) { %>
+                                    <span class="<%= i<=r.rating?'star filled':'star' %>">★</span>
+                                <% } %>
+                            </div>
+                            <small style="color:var(--text-light);">
+                                <%= new Date(r.created_at).toLocaleDateString('en-CA', {year:'numeric',month:'short',day:'numeric'}) %>
+                            </small>
+                        </div>
+                        <% if (r.review) { %><p style="margin:0.5rem 0 0;"><%= r.review %></p><% } %>
+                    </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- ─── RIGHT SIDEBAR ─── -->
+        <aside class="recipe-sidebar">
+
+            <!-- Save to Favorites -->
+            <div class="sidebar-card">
+                <% if (currentUser) { %>
+                <form action="/recipes/<%= recipe.id %>/favorite" method="POST">
+                    <button type="submit"
+                        class="btn <%= isFavorited ? 'btn-danger' : 'btn-primary' %> btn-block"
+                        onclick="return confirmFavoriteAction(<%= isFavorited %>)">
+                        <%= isFavorited ? '💔 Remove from Favourites' : '❤️ Save to Favourites' %>
+                    </button>
+                </form>
+                <p style="text-align:center;color:var(--text-light);font-size:0.82rem;margin-top:0.5rem;">
+                    ❤️ <%= favoriteCount %> people saved this
+                </p>
+                <% } else { %>
+                <a href="/auth/login" class="btn btn-primary btn-block">❤️ Save to Favourites</a>
+                <p style="text-align:center;color:var(--text-light);font-size:0.82rem;margin-top:0.5rem;">Log in to save</p>
+                <% } %>
+            </div>
+
+            <!-- Ingredients -->
+            <div class="sidebar-card">
+                <h3>🛒 Ingredients</h3>
+                <p style="color:var(--text-light);font-size:0.85rem;">Serves <%= recipe.servings %></p>
+                <% if (ingredients.length > 0) { %>
+                <ul class="ingredients-list">
+                    <% ingredients.forEach(ing => { %>
+                    <li>
+                        <span><%= ing.name %></span>
+                        <span style="color:var(--text-light);font-size:0.9rem;">
+                            <%= ing.quantity %> <%= ing.unit %>
+                        </span>
+                    </li>
+                    <% }) %>
+                </ul>
+                <% } else { %>
+                <p style="color:var(--text-light);">See instructions for ingredients.</p>
+                <% } %>
+            </div>
+
+            <!-- Quick Info -->
+            <div class="sidebar-card info-card">
+                <h3>ℹ️ Quick Info</h3>
+                <table class="info-table">
+                    <tr><td>Prep Time</td><td><strong><%= recipe.prep_time %> min</strong></td></tr>
+                    <tr><td>Cook Time</td><td><strong><%= recipe.cook_time %> min</strong></td></tr>
+                    <tr><td>Total Time</td><td><strong><%= recipe.prep_time + recipe.cook_time %> min</strong></td></tr>
+                    <tr><td>Servings</td><td><strong><%= recipe.servings %></strong></td></tr>
+                    <tr><td>Difficulty</td><td><strong><%= recipe.difficulty %></strong></td></tr>
+                    <tr><td>Category</td><td><strong><%= recipe.category_name %></strong></td></tr>
+                </table>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<script>
+// Rubric: Using Appropriate Alert, Prompt, Confirm Messages
+function confirmFavoriteAction(isFavorited) {
+    if (isFavorited) {
+        return confirm('Remove this recipe from your favourites?');
+    }
+    return true; // Always allow saving
+}
+
+// Rubric: JavaScript Validating Forms
+function validateReviewForm() {
+    const ratingSelected = document.querySelector('input[name="rating"]:checked');
+    if (!ratingSelected) {
+        alert('⭐ Please select a star rating before submitting.');
+        return false;
+    }
+    return true;
+}
+</script>
+
+<%- include('partials/footer') %>

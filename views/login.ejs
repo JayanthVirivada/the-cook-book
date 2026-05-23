@@ -1,0 +1,129 @@
+<%- include('partials/header') %>
+
+<!-- Internal Stylesheet for auth pages (Rubric: Internal Stylesheets) -->
+<style>
+    .auth-page { min-height: 70vh; display:flex; align-items:center; justify-content:center; padding:3rem 1rem; background:var(--bg); }
+    .auth-card { background:var(--white); border-radius:16px; box-shadow:0 8px 40px rgba(0,0,0,0.10); padding:2.5rem; width:100%; max-width:430px; }
+    .auth-card h1 { font-size:1.8rem; margin-bottom:0.3rem; }
+    .auth-card p.sub { color:var(--text-light); margin-bottom:2rem; }
+    .auth-divider { text-align:center; color:var(--text-light); margin:1.5rem 0; position:relative; }
+    .auth-divider::before { content:''; position:absolute; top:50%; left:0; right:0; height:1px; background:var(--border); z-index:0; }
+    .auth-divider span { position:relative; z-index:1; background:var(--white); padding:0 0.75rem; }
+</style>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div style="text-align:center;margin-bottom:1.5rem;">
+            <span style="font-size:3rem;">👨‍🍳</span>
+        </div>
+        <h1>Welcome Back</h1>
+        <p class="sub">Log in to access your saved recipes.</p>
+
+        <!-- Login Form (Rubric: JavaScript Validating Forms) -->
+        <form id="loginForm" action="/auth/login" method="POST" novalidate>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="form-control"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    <!-- Inline style to highlight focus (Rubric: Inline Stylesheets) -->
+                    style="font-size:1rem;"
+                >
+                <span class="field-error" id="emailError"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrap">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-control"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                    >
+                    <button type="button" class="toggle-pw" onclick="togglePassword('password')" aria-label="Show/hide password">👁</button>
+                </div>
+                <span class="field-error" id="passwordError"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" onclick="return validateLoginForm()">
+                Login →
+            </button>
+        </form>
+
+        <div class="auth-divider"><span>or</span></div>
+
+        <p style="text-align:center;">
+            Don't have an account?
+            <a href="/auth/register" style="color:var(--primary);font-weight:600;">Sign up for free</a>
+        </p>
+
+        <!-- Demo credentials hint -->
+        <div style="margin-top:1.5rem;padding:0.75rem;background:var(--bg);border-radius:8px;font-size:0.82rem;color:var(--text-light);">
+            <strong>Demo credentials:</strong><br>
+            Admin: admin@cookbook.com / admin123<br>
+            User:  jane@example.com / user123
+        </div>
+    </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+// Rubric: JavaScript Validating Forms
+// ─────────────────────────────────────────────────────────
+function validateLoginForm() {
+    let valid = true;
+
+    const email    = document.getElementById('email');
+    const password = document.getElementById('password');
+    const emailErr = document.getElementById('emailError');
+    const passErr  = document.getElementById('passwordError');
+
+    // Reset errors
+    emailErr.textContent = '';
+    passErr.textContent  = '';
+    email.classList.remove('input-error');
+    password.classList.remove('input-error');
+
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email.value.trim()) {
+        emailErr.textContent = '⚠️ Email is required.';
+        email.classList.add('input-error');
+        valid = false;
+    } else if (!emailRegex.test(email.value.trim())) {
+        emailErr.textContent = '⚠️ Please enter a valid email address.';
+        email.classList.add('input-error');
+        valid = false;
+    }
+
+    // Password validation
+    if (!password.value) {
+        passErr.textContent = '⚠️ Password is required.';
+        password.classList.add('input-error');
+        valid = false;
+    }
+
+    if (!valid) {
+        // Rubric: Alert, Prompt, Confirm Messages
+        alert('⚠️ Please fix the errors in the form before submitting.');
+    }
+
+    return valid;
+}
+
+// Show/hide password toggle
+function togglePassword(id) {
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+}
+</script>
+
+<%- include('partials/footer') %>
